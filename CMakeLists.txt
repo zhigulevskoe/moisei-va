@@ -1,0 +1,23 @@
+cmake_minimum_required(VERSION 4.5)
+project(moisei-va)
+
+set(SRC src/main.cpp)
+# include_directories("include/")
+
+include(FetchContent)
+
+# Adding vosk-api as a dependency
+set(VOSK_VERSION 0.3.45)
+FetchContent_Declare(
+	vosk_api
+	URL https://github.com/alphacep/vosk-api/releases/download/v0.3.45/vosk-linux-x86_64-${VOSK_VERSION}.zip
+)
+FetchContent_MakeAvailable(vosk_api)
+add_library(vosk SHARED IMPORTED)
+set_target_properties(vosk PROPERTIES
+			   INTERFACE_INCLUDE_DIRECTORIES "${vosk_api_SOURCE_DIR}"
+			   IMPORTED_LOCATION "${vosk_api_SOURCE_DIR}/libvosk.so"
+			   IMPORTED_SONAME "libvosk.so")
+
+add_executable(${PROJECT_NAME} ${SRC})
+target_link_libraries(${PROJECT_NAME} vosk)
