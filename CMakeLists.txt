@@ -1,7 +1,11 @@
 cmake_minimum_required(VERSION 4.5)
 project(moisei-va)
 
-set(SRC src/main.cpp)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+set(SRC src/main.cpp
+        include/miniaudio/miniaudio.c
+)
 # include_directories("include/")
 
 include(FetchContent)
@@ -20,4 +24,7 @@ set_target_properties(vosk PROPERTIES
 			   IMPORTED_SONAME "libvosk.so")
 
 add_executable(${PROJECT_NAME} ${SRC})
-target_link_libraries(${PROJECT_NAME} vosk)
+
+target_include_directories(${PROJECT_NAME} PRIVATE include/miniaudio)
+target_link_libraries(${PROJECT_NAME} PRIVATE vosk pthread dl m)
+
