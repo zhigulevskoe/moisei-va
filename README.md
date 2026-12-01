@@ -10,3 +10,9 @@ Used libs:
 - [miniaudio](https://github.com/mackron/miniaudio): audio capture
 
 config file specifies the server address, WakeUp word, vosk model, etc
+
+TODO:
+- [ ] json parsing
+- [ ] reacting only on model's name (wake word)
+- [ ] basic config file at least with the Moisei's name (voice model too)
+- [ ] switch model to belarusian
