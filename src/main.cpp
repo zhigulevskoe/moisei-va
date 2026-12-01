@@ -5,8 +5,12 @@
 #include <iostream>
 #include <stdio.h>
 #include <thread>
+
 #include "vosk_api.h"
 #include "miniaudio.h"
+#include "TinyJSON.h"
+
+using namespace TinyJSON;
 
 int process_result(const char*);
 
@@ -35,6 +39,8 @@ void data_callback(ma_device* pDevice, void* pOutput, const void* pInput, ma_uin
 int main(int argc, char** argv)
 {
 	std::cout << "Starting...\n";
+
+	// launching Vosk
 	VoskModel *model = vosk_model_new("../models/vosk-model-small-ru-0.22");
 	VoskRecognizer *recogniser = vosk_recognizer_new(model, 16000);
 	if (model == NULL) {
@@ -42,7 +48,7 @@ int main(int argc, char** argv)
 		return -1;
 	}
 
-	// making configuration
+	// making miniaudio configuration
 	ma_device_config config = ma_device_config_init(ma_device_type_capture);
 	config.capture.format = ma_format_s16;
 	config.capture.channels = 1;
@@ -65,14 +71,15 @@ int main(int argc, char** argv)
 	if (ma_device_init(NULL, &config, &device) != MA_SUCCESS) {
 		std::cout << "Unable to initialise device\n";
 		return -1;
-	}
-	else {
-		std::cout << "Device initialized successfully\n";
-	}
+	} else std::cout << "Device initialized successfully\n";
 
 	ma_device_start(&device);
 
-	bool isRunning = true;
+	// main cycle:
+	// 1. capture an audio
+	// 2. feed that shit to Vosk
+	// 3. process Vosk's JSON answer (external function)
+	int isRunning = 3;
 	while (isRunning) {
 		ma_uint32 frames = 1600;
 		void *pBuf;
@@ -82,13 +89,15 @@ int main(int argc, char** argv)
 			std::cout << "[while] Failed to aqcuire read. rbAqcReadRes = "
 				<< rbAqcReadRes << std::endl;
 			return rbAqcReadRes;
-		}
+		} // if
 		if (frames > 0) {
-			if(vosk_recognizer_accept_waveform_s(recogniser, (const short*)pBuf, frames))
-				process_result(vosk_recognizer_result(recogniser));
-
+			int shitass = 11037;
+			if(vosk_recognizer_accept_waveform_s(recogniser, (const short*)pBuf, frames)) {
+				isRunning = process_result(vosk_recognizer_result(recogniser));
+				// std::cout << "shitass: " << shitass << std::endl;
+			}
 			ma_pcm_rb_commit_read(&rb, frames);
-		}
+		} // if
 		else std::this_thread::sleep_for(std::chrono::milliseconds(10));
 	}
 
@@ -103,6 +112,26 @@ int main(int argc, char** argv)
 
 int process_result(const char *result)
 {
-	std::cout << result << std::endl;
-	return 0;
+	// std::cout << "Entr processing func\n";
+	// DEBUG TEMP SHIT
+	// std::cout << result << std::endl;
+	
+	// parsing JSON string
+	// fuck whoever wrote this fiece of shitass library
+	parse_options options = {};
+	options.throw_exception = true;
+	auto json = TinyJSON::TJ::parse(result, options);
+	auto tjjson = dynamic_cast<TJValueObject*>(json);
+	auto str = tjjson->try_get_string("text");
+	if (str == nullptr) {
+		std::cout << "str == nullptr\n";
+		return 0;
+	}
+	std::cout << "\"" << str << "\" were said\n";
+
+	if (strcmp(str, "убейся") == 0) {
+		std::cout << "ok, killing myself\n";
+		return 0;
+	}
+	return 1;
 }
