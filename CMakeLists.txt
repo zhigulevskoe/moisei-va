@@ -5,10 +5,17 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(SRC src/main.cpp
         include/miniaudio/miniaudio.c
+	include/tinyjson/TinyJSON.cpp
 )
-# include_directories("include/")
 
 include(FetchContent)
+
+#FetchContent_Declare(
+#  TinyJSON
+#  GIT_REPOSITORY https://github.com/FFMG/TinyJSON.git
+#  GIT_TAG v0.2.8
+#)
+#FetchContent_MakeAvailable(TinyJSON)
 
 # Adding vosk-api as a dependency
 set(VOSK_VERSION 0.3.45)
@@ -25,6 +32,6 @@ set_target_properties(vosk PROPERTIES
 
 add_executable(${PROJECT_NAME} ${SRC})
 
-target_include_directories(${PROJECT_NAME} PRIVATE include/miniaudio)
+target_include_directories(${PROJECT_NAME} PRIVATE include/miniaudio include/tinyjson)
 target_link_libraries(${PROJECT_NAME} PRIVATE vosk pthread dl m)
 
